@@ -35,29 +35,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build signed release APK and Play Store bundle
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets first (see PUBLISHING.md)."
-            exit 1
-          fi
-          export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
-          gradle assembleRelease bundleRelease --no-daemon
+      - name: Build test APK
+        run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK (for testing on your phone)
+      - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: CampusPDFHub-v14-APK
-          path: app/build/outputs/apk/release/app-release.apk
-          retention-days: 30
-
-      - name: Upload AAB (for Play Console)
-        uses: actions/upload-artifact@v7
-        with:
-          name: CampusPDFHub-v14-PlayStore-AAB
-          path: app/build/outputs/bundle/release/app-release.aab
+          name: CampusPDFHub-v14-test-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
